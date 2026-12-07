@@ -545,9 +545,9 @@ const warpbnb: CaseStudy = {
       body: "Shipped a polished, full-stack experience in two weeks, demonstrating how AI can expand execution while human judgment continues to define quality.",
     },
   ],
-  // Detail hero stays on warp11; Work 1 card uses warp12 from /warpbnb/new.
-  workCover: "/warpbnb/thumbnail-optimized.mp4",
-  workPoster: "/warpbnb/thumbs/thumbnail.webp?v=1045",
+  // Homepage cover uses the animated logo; detail media stays independent.
+  workCover: "/warpbnb/warp3-1.mp4",
+  workPoster: "/warpbnb/thumbs/logo-motion.jpg",
   hero: {
     shade: "#2b2b2b",
     src: "/warpbnb/cover.webp",

@@ -7573,6 +7573,20 @@ body:has(.sysOverlay.is-open, .resumeDialog[open][data-visible="true"]) #main {
   will-change: transform;
 }
 
+/* Keep the logo and its animation fully visible in the portrait cover. */
+.workCard[data-slug="warpbnb"] .workCardMediaWrap {
+  background: #fdfdfd !important;
+}
+
+.workCard[data-slug="warpbnb"] .workCardMedia {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0 5%;
+  object-fit: contain;
+  background: #fdfdfd;
+}
+
 .workCard:not(.workCardStatic):hover .workCardMedia,
 .workCard:not(.workCardStatic):focus-visible .workCardMedia {
   transform: scale(1.05);

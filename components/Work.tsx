@@ -198,7 +198,6 @@ const PROJECTS: Card[] = CASE_STUDIES.filter(
 });
 
 const HOVER_REST_TIME: Partial<Record<string, number>> = {
-  warpbnb: 10.45,
   rolipoli: 1,
 };
 
