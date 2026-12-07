@@ -1,11 +1,11 @@
 "use client";
 
-import { Figtree } from "next/font/google";
+import localFont from "next/font/local";
 import SearchFieldStandalone from "@/components/labs/SearchFieldStandalone";
 
-const figtree = Figtree({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const figtree = localFont({
+  src: "../../public/fonts/Figtree-Variable.ttf",
+  weight: "300 900",
   display: "swap",
 });
 
