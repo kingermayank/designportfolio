@@ -7592,6 +7592,18 @@ body:has(.sysOverlay.is-open, .resumeDialog[open][data-visible="true"]) #main {
   transform: scale(1.05);
 }
 
+/* Keep the WarpBnB logo still until the case-study transition takes over. */
+.workGrid .workCard[data-slug="warpbnb"] .workCardMedia {
+  transform: none;
+}
+
+@media (min-width: 901px) and (hover: hover) {
+  /* Let the caption clip the matte without recentering the logo. */
+  .workGrid .workCard[data-slug="warpbnb"] .workCardMedia {
+    height: 100cqh;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .workCardMedia {
     transition: none;

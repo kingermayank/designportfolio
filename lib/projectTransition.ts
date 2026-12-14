@@ -39,36 +39,65 @@ function snapshot(element: HTMLElement, resume: Array<() => void>): Still | null
   const media = poster?.complete && poster.naturalWidth ? poster
     : video && video.readyState >= 2 && video.videoWidth ? video : null;
   if (!media) return null;
+  const capturedVideo = media instanceof HTMLVideoElement ? media : null;
   const width = media instanceof HTMLVideoElement ? media.videoWidth : media.naturalWidth;
   const height = media instanceof HTMLVideoElement ? media.videoHeight : media.naturalHeight;
-  const canvas = document.createElement("canvas");
-  const resolution = Math.min(1, 1920 / Math.max(width, height));
-  canvas.width = Math.round(width * resolution);
-  canvas.height = Math.round(height * resolution);
-  const context = canvas.getContext("2d");
-  if (!context) return null;
-  try { context.drawImage(media, 0, 0, canvas.width, canvas.height); }
-  catch { return null; }
-  if (media instanceof HTMLVideoElement && !media.paused) {
-    media.pause();
-    resume.push(() => { if (media.isConnected) void media.play().catch(() => {}); });
-  }
-  const position = getComputedStyle(media).objectPosition.split(" ");
+  const style = getComputedStyle(media);
+  const bounds = box(media);
+  const position = style.objectPosition.split(" ");
   const fraction = (value: string | undefined) => {
     if (value === "left" || value === "top") return 0;
     if (value === "right" || value === "bottom") return 1;
     return value?.endsWith("%") ? parseFloat(value) / 100 : 0.5;
   };
   const anchor: [number, number] = [fraction(position[0]), fraction(position[1])];
-  const bounds = media.getBoundingClientRect();
-  const scale = Math.max(bounds.width / canvas.width, bounds.height / canvas.height);
-  return { canvas, position: anchor,
-    videoSrc: media instanceof HTMLVideoElement ? media.currentSrc : undefined,
-    playbackRate: media instanceof HTMLVideoElement ? media.playbackRate : undefined,
-    videoTime: media instanceof HTMLVideoElement ? media.currentTime : undefined, pose: {
-    x: bounds.x + (bounds.width - canvas.width * scale) * anchor[0],
-    y: bounds.y + (bounds.height - canvas.height * scale) * anchor[1], scale,
-  } };
+  const contained = style.objectFit === "contain";
+  // A contained cover includes the painted matte and padding around its
+  // image. Capture that whole composition so the logo stays the same size
+  // when the transition takes over from the thumbnail.
+  const captureWidth = contained ? bounds.width * devicePixelRatio : width;
+  const captureHeight = contained ? bounds.height * devicePixelRatio : height;
+  if (!captureWidth || !captureHeight) return null;
+  const canvas = document.createElement("canvas");
+  const resolution = Math.min(1, 1920 / Math.max(captureWidth, captureHeight));
+  canvas.width = Math.max(1, Math.round(captureWidth * resolution));
+  canvas.height = Math.max(1, Math.round(captureHeight * resolution));
+  const context = canvas.getContext("2d");
+  if (!context) return null;
+  try {
+    if (contained) {
+      const xScale = canvas.width / media.offsetWidth;
+      const yScale = canvas.height / media.offsetHeight;
+      const left = parseFloat(style.paddingLeft) * xScale;
+      const right = parseFloat(style.paddingRight) * xScale;
+      const top = parseFloat(style.paddingTop) * yScale;
+      const bottom = parseFloat(style.paddingBottom) * yScale;
+      const content = { x: left, y: top, width: canvas.width - left - right,
+        height: canvas.height - top - bottom, radius: 0 };
+      const fitted = fitMedia(width, height, anchor, content, "contain");
+      context.fillStyle = getComputedStyle(element).backgroundColor;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = style.backgroundColor;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(media, fitted.x, fitted.y, width * fitted.scale, height * fitted.scale);
+    } else {
+      context.drawImage(media, 0, 0, canvas.width, canvas.height);
+    }
+  } catch { return null; }
+  if (capturedVideo && !capturedVideo.paused) {
+    capturedVideo.pause();
+    resume.push(() => { if (capturedVideo.isConnected) void capturedVideo.play().catch(() => {}); });
+  }
+  // Hold composed covers on the clicked frame. Back can
+  // still use the timestamp to restore the playback position on the grid.
+  const positionInFrame: [number, number] = contained ? [0.5, 0.5] : anchor;
+  return { canvas, position: positionInFrame,
+    videoSrc: contained
+      ? undefined : capturedVideo?.currentSrc,
+    playbackRate: capturedVideo?.playbackRate,
+    videoTime: capturedVideo?.currentTime,
+    pose: fitMedia(canvas.width, canvas.height, positionInFrame, bounds),
+  };
 }
 
 /** Keep an inert visual copy across route mounting, including nested scroll
@@ -535,7 +564,7 @@ export class ProjectTransition {
       });
       if (!visible(box(destination))) destination.scrollIntoView({ block: "center", behavior: "instant" });
       const video = destination.querySelector("video");
-      if (video && still.videoSrc && still.videoTime !== undefined) {
+      if (video && still.videoTime !== undefined) {
         returningVideo = video;
         returningStill = still;
         // Let DeferredVideo load its own source and suppress its initial

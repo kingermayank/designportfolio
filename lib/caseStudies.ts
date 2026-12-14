@@ -547,7 +547,7 @@ const warpbnb: CaseStudy = {
     },
   ],
   // Homepage cover uses the animated logo; detail media stays independent.
-  workCover: "/warpbnb/warp3-1.mp4",
+  workCover: "/warpbnb/warp-logo-card.mp4",
   workPoster: "/warpbnb/thumbs/logo-motion.jpg",
   hero: {
     shade: "#2b2b2b",

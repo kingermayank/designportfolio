@@ -10,8 +10,10 @@ export function motionEase(progress: number): number {
   return p < 0.5 ? 16 * p ** 5 : 1 - (-2 * p + 2) ** 5 / 2;
 }
 
-export function fitMedia(width: number, height: number, position: [number, number], rect: Box): Pose {
-  const scale = Math.max(rect.width / width, rect.height / height);
+export function fitMedia(width: number, height: number, position: [number, number], rect: Box,
+  fit: "cover" | "contain" = "cover"): Pose {
+  const scale = fit === "contain" ? Math.min(rect.width / width, rect.height / height)
+    : Math.max(rect.width / width, rect.height / height);
   return { scale, x: rect.x + (rect.width - width * scale) * position[0],
     y: rect.y + (rect.height - height * scale) * position[1] };
 }

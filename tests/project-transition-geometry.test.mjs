@@ -48,6 +48,14 @@ test("partially visible cards keep their real offscreen rounded edge", () => {
   assert.equal(clipBox(card, viewport), "inset(-120px 16px 514px 16px round 6px)");
 });
 
+test("contained artwork keeps its padding inside a portrait thumbnail", () => {
+  const paddedFrame = { x: 18, y: 0, width: 324, height: 450, radius: 0 };
+  const pose = fitMedia(1600, 1000, [0.5, 0.5], paddedFrame, "contain");
+  assert.equal(pose.x, 18);
+  assert.equal(pose.y, 123.75);
+  assert.equal(pose.scale, 324 / 1600);
+});
+
 test("easing clamps endpoints and remains symmetric", () => {
   assert.equal(motionEase(-1), 0);
   assert.equal(motionEase(2), 1);
