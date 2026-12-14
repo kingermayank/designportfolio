@@ -37,6 +37,7 @@ export type CaseMedia = {
    * with sound instead of embedding a third-party player.
    */
   launchPlayer?: boolean;
+  chapters?: { title: string; start: number }[];
 };
 
 export type CaseSection = {
@@ -586,6 +587,21 @@ const warpbnb: CaseStudy = {
     { type: "full", media: wb("/warpbnb/warp4.webp", 4066 / 2285, false, "Desktop homepage with theme filters and listing cards.") },
     { type: "full", media: wb("/warpbnb/warp5.webp", 4074 / 2292, false, "Listing detail: Mars Colony Pod, Olympus Mons.") },
     { type: "full", media: wb("/warpbnb/warp6.mp4", 1922 / 1080, true, "Host reviews and booking flow in action.") },
+    {
+      type: "full",
+      media: {
+        shade: "#f5f5f5",
+        src: "/warpbnb/teleportation.mp4",
+        video: true,
+        ar: 3 / 2,
+        caption: "Three ways to warp through time.",
+        chapters: [
+          { title: "DeLorean", start: 0 },
+          { title: "TARDIS", start: 5.6 },
+          { title: "Time Stone", start: 11.2 },
+        ],
+      },
+    },
     {
       type: "split",
       fillLeft: false,

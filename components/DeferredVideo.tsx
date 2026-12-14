@@ -12,6 +12,39 @@ import { createPortal } from "react-dom";
 import { useReducedMotion } from "framer-motion";
 import { videoAssetUrl } from "@/lib/videoAssetUrl";
 
+export function FloatingVideoControl({
+  playing,
+  togglePlayback,
+}: {
+  playing: boolean;
+  togglePlayback: () => void;
+}) {
+  return (
+    <button
+      className="floatingVideoControl"
+      type="button"
+      aria-label={playing ? "Pause video" : "Play video"}
+      data-playing={playing ? "true" : "false"}
+      onClick={togglePlayback}
+    >
+      <span className="floatingVideoControlDisc" aria-hidden="true">
+        <svg
+          className="floatingVideoControlIcon floatingVideoControlPause"
+          viewBox="0 0 24 24"
+        >
+          <path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" />
+        </svg>
+        <svg
+          className="floatingVideoControlIcon floatingVideoControlPlay"
+          viewBox="0 0 24 24"
+        >
+          <path d="m8.25 5.25 10.5 6.75-10.5 6.75z" />
+        </svg>
+      </span>
+    </button>
+  );
+}
+
 type DeferredVideoProps = {
   src: string;
   poster?: string;
@@ -260,28 +293,7 @@ export default function DeferredVideo({
   };
 
   const floatingControl = floatingControls ? (
-    <button
-      className="floatingVideoControl"
-      type="button"
-      aria-label={playing ? "Pause video" : "Play video"}
-      data-playing={playing ? "true" : "false"}
-      onClick={togglePlayback}
-    >
-      <span className="floatingVideoControlDisc" aria-hidden="true">
-        <svg
-          className="floatingVideoControlIcon floatingVideoControlPause"
-          viewBox="0 0 24 24"
-        >
-          <path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" />
-        </svg>
-        <svg
-          className="floatingVideoControlIcon floatingVideoControlPlay"
-          viewBox="0 0 24 24"
-        >
-          <path d="m8.25 5.25 10.5 6.75-10.5 6.75z" />
-        </svg>
-      </span>
-    </button>
+    <FloatingVideoControl playing={playing} togglePlayback={togglePlayback} />
   ) : null;
 
   return (

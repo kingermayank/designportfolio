@@ -9091,7 +9091,7 @@ body:has(.sysOverlay.is-open, .resumeDialog[open][data-visible="true"]) #main {
 /* A single shape for site actions, including links styled as buttons.
    Large clickable cards, media surfaces, and backdrop dismiss areas retain
    their own geometry. */
-button:not([class*="Scrim"]):not([class*="Card"]):not([class*="Tile"]):not(.caseStudyLightboxTrigger):not(.showreelLaunch):not(.csCoverScroll),
+button:not([class*="Scrim"]):not([class*="Card"]):not([class*="Tile"]):not(.caseStudyLightboxTrigger):not(.showreelLaunch):not(.csCoverScroll):not(.floatingVideoControl),
 input:is([type="button"], [type="submit"], [type="reset"]),
 a:is([role="button"], [class*="Btn"], [class*="Button"], [class*="Cta"], [class*="CTA"], .chBack) {
   border-radius: var(--radius-pill) !important;

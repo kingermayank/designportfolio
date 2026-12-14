@@ -30,6 +30,7 @@ import BigBasketCaseStudy from "@/components/bigbasket/BigBasketCaseStudy";
 import ToolboxProductJourney from "@/components/toolbox/ToolboxProductJourney";
 import LotAgeRangeEmbed from "@/components/toolbox/LotAgeRangeEmbed";
 import MoreProjects from "@/components/MoreProjects";
+import ChapterVideo from "@/components/ChapterVideo";
 import DeferredVideo from "@/components/DeferredVideo";
 import ShowreelLaunch from "@/components/ShowreelLaunch";
 import DeferredImage from "@/components/DeferredImage";
@@ -64,6 +65,9 @@ function MediaFill({
   priority?: boolean;
 }) {
   if (!media?.src) return null;
+  if (media.chapters?.length) {
+    return <ChapterVideo src={media.src} poster={posterFor(media.src)} chapters={media.chapters} />;
+  }
   if (media.launchPlayer) {
     return (
       <ShowreelLaunch src={media.src} poster={posterFor(media.src)} />
