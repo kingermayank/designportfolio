@@ -4,7 +4,7 @@ import { createMetadata } from "@/lib/seo";
 export const metadata = createMetadata({
   title: "Design Engineering",
   description:
-    "Explore Mayank Kinger’s design engineering work, from design systems and prototypes to Club NYC, BuckMe and the GTA 6 Interactive Map.",
+    "Explore Mayank Kinger’s design engineering work, from the Shift Design System to Club NYC, The Dive, BuckMe and the GTA 6 Interactive Map.",
   path: "/design-engineering",
 });
 
