@@ -1,20 +1,15 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { ENG_COMPONENTS } from "../lib/workLenses.ts";
 
-const source = await readFile(
-  new URL("../lib/workLenses.ts", import.meta.url),
-  "utf8",
-);
-
-test("Apex F1 is presented as a playable 3D game", () => {
-  const start = source.indexOf('id: "f1-sim"');
-  const end = source.indexOf('id: "keytag-3d"');
-  const apex = source.slice(start, end);
-
-  assert.match(apex, /title: "Apex F1"/);
-  assert.match(apex, /kind: "3D Game"/);
-  assert.match(apex, /body: "Play the 2026 Chinese Grand Prix/);
-  assert.match(apex, /deterministic race engine/);
-  assert.doesNotMatch(apex, /APEX F1 Sim|3D Simulation|Watch the Chinese Grand Prix/);
+test("Apex F1 shows a recording and links to the playable racing game", () => {
+  const apex = ENG_COMPONENTS.find((item) => item.id === "f1-sim");
+  assert.equal(apex.title, "Apex F1");
+  assert.equal(apex.kind, "3D Racing Game");
+  assert.match(apex.body, /^Play the 2026 Chinese Grand Prix/);
+  assert.match(apex.content.find((block) => block.id === "apex-process").body, /deterministic race engine/);
+  assert.doesNotMatch(JSON.stringify(apex), /APEX F1 Sim|3D Simulation|Watch the Chinese Grand Prix/);
+  assert.equal(apex.hrefLabel, "Play Game");
+  assert.equal(apex.href, "https://f1-apex-simulator.vercel.app/");
+  assert.equal(apex.src, "/f1-sim/thumbs/apex-preview.mp4");
 });

@@ -129,7 +129,6 @@ export type EngKind =
   | "npm package"
   | "Marketing Landing Page"
   | "B2B SaaS tool"
-  | "3D Model"
   | "Prototyping Sandbox"
   | "Side Project"
   | "Multiplayer Game"
@@ -140,13 +139,10 @@ export type EngKind =
   | "macOS App"
   | "3D Learning Game";
 
-
-
 export type EngContentBlock = { monoTitle?: boolean; plainMedia?: boolean; caption?: string } & (
   | { id: string; type: "text"; title?: string; body: string }
   | { id: string; type: "video"; title?: string; src: string; poster?: string; caption?: string }
   | { id: string; type: "image"; title?: string; src: string; alt: string }
-  | { id: string; type: "embed"; title: string; body?: string; src: string; href?: string; linkLabel?: string }
 );
 
 export type EngComponent = {
@@ -154,9 +150,11 @@ export type EngComponent = {
   title: string;
   kind: EngKind;
   body: string;
-  src?: string;
-  video?: boolean;
-  thumb?: string;
+  /** Local recording shown in the project dialog. */
+  src: string;
+  /** Cover for the card, dialog poster and social shares. */
+  thumb: string;
+  /** Optional shorter loop for the grid. */
   cardVideo?: string;
   shade: string;
   /** Live site — websites use this as the primary outbound action. */
@@ -166,11 +164,7 @@ export type EngComponent = {
   /** Optional secondary outbound action for design explorations. */
   explorationsHref?: string;
   explorationsLabel?: string;
-  /** Same-origin (or absolute) URL loaded in the modal iframe playground. */
-  embedUrl?: string;
-  /** Show the linked recording when the live app needs a desktop viewport. */
-  desktopEmbedOnly?: boolean;
-  /** Optional ordered text, video, and embed sections below the project summary. */
+  /** Ordered text, images and videos below the project summary. */
   content?: EngContentBlock[];
   /** Tech stack shown under the stage. */
   stack?: string[];
@@ -182,15 +176,6 @@ export type EngComponent = {
   code?: string;
   /** Fetches full source for copy when `code` is omitted (e.g. large standalone files). */
   codeUrl?: string;
-  /**
-   * Card cover framing:
-   * - `cover` default fill
-   * - `center` contain + centered (Warpbnb search)
-   * - `site` 0.8× sheet flush to bottom with L/T/R matte
-   */
-  frame?: "cover" | "center" | "site";
-  /** Matte behind a `site` / `center` frame (left, top, right). */
-  matte?: string;
 };
 
 /** Design Engineering — component / surface / site cards. Click opens a detail modal. */
@@ -204,7 +189,6 @@ export const ENG_COMPONENTS: EngComponent[] = [
       { name: "Claude Code", logo: "/all-logos/claude.webp", href: "https://claude.com/product/claude-code" },
       { name: "Codex", logo: "/all-logos/codex.png", href: "https://openai.com/codex/" },
       { name: "Higgsfield", logo: "/all-logos/higgsfield.png", href: "https://higgsfield.ai/" },
-      { name: "Cursor", logo: "/all-logos/cursor-2.png", href: "https://cursor.com/" },
       { name: "Railway", logo: "/all-logos/railway.png", href: "https://railway.com/" },
       { name: "Resend API", logo: "/all-logos/resend.png", href: "https://resend.com/docs/api-reference/introduction" },
     ],
@@ -212,8 +196,6 @@ export const ENG_COMPONENTS: EngComponent[] = [
     thumb: "/club-nyc/thumbs/preview.jpg",
     cardVideo: "/club-nyc/thumbs/preview.mp4",
     src: "/club-nyc/walkthrough.mp4",
-    video: true,
-    frame: "cover",
     href: "https://playclubnyc.com/play",
     hrefLabel: "Play Game",
     stack: ["TypeScript", "Vite", "WebSockets", "SQLite"],
@@ -268,7 +250,6 @@ export const ENG_COMPONENTS: EngComponent[] = [
     kind: "npm package",
     body: "Tokens, components, and patterns wired for both humans and LLM-aware workflows.",
     src: "/toolbox/grid/shift-design-system.mp4",
-    video: true,
     thumb: "/toolbox/thumbs/shift-design-system.jpg?v=2",
     shade: "#282828",
     stack: ["Next.js", "Design tokens", "LLM tooling"],
@@ -287,12 +268,8 @@ export const ENG_COMPONENTS: EngComponent[] = [
     shade: "#063e50",
     thumb: "/the-dive/thumbs/preview.jpg",
     src: "/the-dive/thumbs/preview.mp4",
-    video: true,
-    frame: "cover",
     href: "https://the-dive-beta.vercel.app/",
     hrefLabel: "Take the Dive",
-    embedUrl: "https://the-dive-beta.vercel.app/?s=13",
-    desktopEmbedOnly: true,
     stack: ["Three.js", "TypeScript", "WebGL", "Vite"],
     content: [
       {
@@ -330,11 +307,8 @@ export const ENG_COMPONENTS: EngComponent[] = [
     shade: "#282828",
     thumb: "/shift-playground/thumbs/work-cover.jpg",
     src: "/shift-playground/playground.mp4",
-    video: true,
     href: "https://design-playground-virid.vercel.app/",
     hrefLabel: "View Playground",
-    embedUrl: "https://design-playground-virid.vercel.app/",
-    frame: "cover",
     stack: ["React", "Design tokens", "Component lab"],
     note: "Interactive playground for the Shift Design System: pick a component, tweak its props, and preview in real time.",
   },
@@ -350,8 +324,6 @@ export const ENG_COMPONENTS: EngComponent[] = [
     shade: "#2f2431",
     thumb: "/buckme/thumbs/preview.jpg",
     src: "/buckme/thumbs/preview.mp4",
-    video: true,
-    frame: "cover",
     href: "https://buckme.gift/",
     hrefLabel: "Open App",
     stack: ["JavaScript", "Canvas 2D", "Web Share API"],
@@ -392,12 +364,8 @@ export const ENG_COMPONENTS: EngComponent[] = [
     shade: "#141b33",
     thumb: "/gta6-map/thumbs/preview.jpg",
     src: "/gta6-map/thumbs/preview.mp4",
-    video: true,
-    frame: "cover",
     href: "https://www.gta6map.tech/map#12.6/25.7750/-80.1900/-24/42",
     hrefLabel: "Open Map",
-    embedUrl: "https://www.gta6map.tech/map#12.6/25.7750/-80.1900/-24/42",
-    desktopEmbedOnly: true,
     stack: ["React", "TypeScript", "Mapbox GL JS", "OpenStreetMap"],
     content: [
       {
@@ -435,11 +403,7 @@ export const ENG_COMPONENTS: EngComponent[] = [
     shade: "#1a1a1a",
     thumb: "/walkity/thumbs/hero-preview.jpg",
     src: "/walkity/thumbs/hero-preview.mp4",
-    video: true,
     href: "https://walkity.vercel.app/",
-    embedUrl: "https://walkity.vercel.app/",
-    frame: "site",
-    matte: "#D6E8F7",
     stack: ["Next.js", "Vercel", "Brand system"],
   },
   {
@@ -451,9 +415,7 @@ export const ENG_COMPONENTS: EngComponent[] = [
     shade: "#898d7b",
     thumb: "/windfall/thumbs/preview.jpg?v=4",
     src: "/windfall/thumbs/preview.mp4?v=4",
-    video: true,
     href: "https://windfall-phi.vercel.app/",
-    embedUrl: "https://windfall-phi.vercel.app/",
     content: [
       {
         id: "windfall-overview",
@@ -477,7 +439,6 @@ export const ENG_COMPONENTS: EngComponent[] = [
         body: "The landing page doubles as the demo: a recreated Mac desktop where leaves fall on a canvas and pressing and holding fires up the blower, with its sound synthesized live through the Web Audio API. The whole page runs on about 50 KB of vanilla JavaScript, split into a scene, a leaf simulation and hand-drawn leaf art.",
       },
     ],
-    frame: "cover",
     stack: ["macOS", "Canvas 2D", "Web Audio API"],
   },
   {
@@ -492,10 +453,8 @@ export const ENG_COMPONENTS: EngComponent[] = [
     shade: "#f3f2ee",
     thumb: "/bot-cottage/thumbs/preview.jpg?v=4",
     src: "/bot-cottage/thumbs/preview.mp4?v=4",
-    video: true,
     href: "https://bot-cottage.vercel.app/",
     hrefLabel: "Open Studio",
-    embedUrl: "https://bot-cottage.vercel.app/",
     content: [
       {
         id: "bot-cottage-overview",
@@ -519,7 +478,6 @@ export const ENG_COMPONENTS: EngComponent[] = [
         body: "The characters are built in Blender from a Python script, and every expression is a shape key. The models load into a vanilla Three.js scene bundled with Vite, so expressions blend live in the browser instead of swapping baked frames.",
       },
     ],
-    frame: "cover",
     stack: ["Three.js", "Blender", "Vite"],
   },
   {
@@ -536,10 +494,8 @@ export const ENG_COMPONENTS: EngComponent[] = [
     shade: "#141414",
     thumb: "/f1-sim/thumbs/apex-preview.jpg",
     src: "/f1-sim/thumbs/apex-preview.mp4",
-    video: true,
     href: "https://f1-apex-simulator.vercel.app/",
     hrefLabel: "Play Game",
-    embedUrl: "https://f1-apex-simulator.vercel.app/",
     content: [
       {
         id: "apex-process",
@@ -549,7 +505,6 @@ export const ENG_COMPONENTS: EngComponent[] = [
         body: "Apex F1 started with licensed Sketchfab models of the Shanghai circuit and seven F1 cars, compressed with gltf-transform from ~600 MB to 23 MB for the web. With Claude Code, I generated a script to fit the racing line to the model’s painted boundaries and validated it against the real 5451 m lap length, landing within 2%. Claude Code handled the deterministic race engine in Three.js / React Three Fiber and the OpenF1 integration, while I directed the playable circuits and drivers, race decisions, quiz, predictions, and Explain Mode for newcomers. I verified the implementation with Vitest and Playwright, then tested it in the browser to catch the bugs automated checks missed.",
       },
     ],
-    frame: "cover",
     stack: ["Next.js", "Vercel", "3D Racing Game"],
   },
   {
@@ -580,36 +535,9 @@ export const ENG_COMPONENTS: EngComponent[] = [
     kind: "Side Project",
     body: "Full-stack fictional product site covering design, code, motion, and commercial.",
     shade: "#2b2b2b",
-    thumb: "/warpbnb/thumbs/site-desktop.jpg?v=2",
-    src: "/warpbnb/thumbs/site-desktop.jpg?v=2",
+    thumb: "/warpbnb/thumbs/preview.jpg",
+    src: "/warpbnb/thumbs/preview.mp4",
     href: "https://www.warpbnb.com/",
-    embedUrl: "https://www.warpbnb.com/",
-    frame: "site",
-    matte: "#FFE4EE",
     stack: ["Next.js", "Framer Motion", "Full-stack"],
-  },
-  {
-    id: "keytag-3d",
-    tools: [{ name: "Claude Code", logo: "/all-logos/claude.webp", href: "https://claude.com/product/claude-code" }],
-    title: "Key Tracker 3D",
-    kind: "3D Model",
-    body: "Interactive 3D model of Ikon's key tracker tag. Rotate, zoom, and edit the tag ID live.",
-    shade: "#050e1d",
-    thumb: "/keytag/thumbs/work-cover.jpg",
-    src: "/keytag/thumbnail.mp4",
-    video: true,
-    embedUrl: "/keytag/embed.html",
-    content: [
-      {
-        id: "keytag-tools",
-        type: "text",
-        monoTitle: true,
-        title: "Tools",
-        body: "three.js, Canvas 2D, a custom QR encoder, Node for the build, Python and OpenCV for measurement and scan verification.",
-      },
-    ],
-    frame: "cover",
-    stack: ["Three.js", "WebGL", "QR generation"],
-    note: "A constantly rotating 3D key tracker tag with live QR code updates.",
   },
 ];

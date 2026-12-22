@@ -913,7 +913,7 @@ export default function Work({
 
 
       {engActive ? (
-        <EngDetailModal item={engActive} isNarrow={isNarrow} onClose={() => {
+        <EngDetailModal item={engActive} onClose={() => {
           setEngActive(null);
           if (pushedOverlayUrl.current) {
             pushedOverlayUrl.current = false;

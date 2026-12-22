@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
+import { ENG_COMPONENTS } from "../lib/workLenses.ts";
 
 const [styles, modal, data] = await Promise.all([
   readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
@@ -14,18 +15,22 @@ test("engineering website call-to-action buttons are fully rounded", () => {
 });
 
 test("Warpbnb process assets exist and follow the requested order", async () => {
-  const warp = data.slice(data.indexOf('id: "warpbnb-site"'), data.indexOf('id: "agave-site"'));
-  let previous = -1;
-  for (const file of ["storybook.mp4", "figma-screens.mp4", "icons.png", "prompt-arch.png", "automation-fail.png", "voiceover.png", "commercial.png"]) {
-    const index = warp.indexOf(`/warpbnb/archive/${file}`);
-    assert.ok(index > previous);
-    previous = index;
-    await access(new URL(`../public/warpbnb/archive/${file}`, import.meta.url));
+  const warp = ENG_COMPONENTS.find((item) => item.id === "warpbnb-site");
+  assert.equal(warp.href, "https://www.warpbnb.com/");
+  assert.equal(warp.thumb, "/warpbnb/thumbs/preview.jpg");
+  assert.equal(warp.src, "/warpbnb/thumbs/preview.mp4");
+  const [intro, ...media] = warp.content;
+  assert.equal(intro.title, "Process breakdown");
+  assert.match(intro.body, /^I took Warpbnb from Figma to code with Magicpath and Cursor/);
+  const files = [
+    "storybook.mp4", "figma-screens.mp4", "icons.png", "rive.mp4",
+    "prompt-arch.png", "automation-fail.webp", "voiceover.png", "commercial.png",
+  ];
+  assert.deepEqual(media.map((block) => block.src), files.map((file) => `/warpbnb/archive/${file}`));
+  for (const block of media) {
+    assert.ok(block.plainMedia);
+    await access(new URL(`../public${block.src}`, import.meta.url));
   }
-  assert.match(warp, /title: "Process breakdown"/);
-  assert.match(warp, /body: "I took Warpbnb from Figma to code with Magicpath and Cursor/);
-  assert.equal((warp.match(/plainMedia: true/g) || []).length, 7);
-  assert.equal((warp.match(/title:/g) || []).length, 2);
   assert.match(modal, /<DeferredVideo[^>]*activation="eager" floatingControls/);
   assert.match(styles, /\.engModalBody:has\(> \.engModalMediaSection\)\s*\{\s*gap: 8px/);
   assert.match(styles, /\.engModalProcessSection \+ \.engModalMediaSection\s*\{\s*margin-top: 16px/);
@@ -44,31 +49,47 @@ test("engineering details share Product Strategy's right-side panel and close co
   assert.match(styles, /@media \(min-width: 721px\)[\s\S]*?\.engModalBody\s*\{[^}]*overflow-y: auto;/);
 });
 
-test("engineering project content follows the summary and supports text, video, and embeds", () => {
+test("all engineering cards have a local recording and cover image", async () => {
+  for (const item of ENG_COMPONENTS) {
+    assert.match(item.thumb, /^\/.*\.(jpg|webp|png)(\?.*)?$/);
+    for (const src of new Set([item.src, item.cardVideo ?? item.src])) {
+      assert.match(src, /^\/.*\.mp4(\?.*)?$/);
+      await access(new URL(`../public${src}`, import.meta.url));
+    }
+    await access(new URL(`../public${item.thumb}`, import.meta.url));
+    assert.equal(item.embedUrl, undefined);
+  }
+});
+
+test("only the header opens the project, with no embedded sites or hover links", () => {
+  const stage = modal.slice(modal.indexOf('className="engModalStage"'), modal.indexOf("{item.body ?"));
+  assert.match(stage, /<DeferredVideo[^>]*src=\{item.src\}[^>]*poster=\{item.thumb\}/);
+  assert.doesNotMatch(stage, /<a\b|<button|onClick|visitActionLabel/);
+  assert.doesNotMatch(modal, /<iframe|Live preview|engModalSiteCue/);
+  assert.match(modal, /<header[^]*href=\{visitHref\}\s*target="_blank"[^]*<\/header>/);
+  assert.doesNotMatch(modal.slice(modal.indexOf("</header>")), /visitHref/);
+});
+
+test("process sections follow the summary and use local text, images and video", () => {
   assert.ok(modal.indexOf("item.content?.map") > modal.indexOf('className="engModalMeta"'));
   assert.match(modal, /block.type === "text"/);
-  assert.match(modal, /block.type === "video"/);
+  assert.match(modal, /block.type === "image"/);
   assert.match(modal, /controls playsInline preload="metadata"/);
-  assert.match(modal, /className="engModalContentFrame"[^>]*height="600"[^>]*loading="lazy"/);
+  for (const item of ENG_COMPONENTS) {
+    for (const block of item.content ?? []) {
+      assert.ok(["text", "video", "image"].includes(block.type));
+      if (block.type !== "text") assert.match(block.src, /^\//);
+    }
+  }
 });
 
-test("desktop live previews retain their rectangular logical viewport proportions", () => {
-  assert.match(styles, /@media \(min-width: 721px\)[\s\S]*?\.engModalStage\s*\{[^}]*aspect-ratio: 1440 \/ 900;[^}]*height: auto;/);
-  assert.doesNotMatch(styles, /height: clamp\(360px, calc\(100dvh - 240px\), 680px\)/);
-});
-
-test("Agave includes the renamed Paper board without an outbound link", () => {
-  const agave = data.slice(data.indexOf('id: "agave-site"'), data.indexOf('id: "f1-sim"'));
-  assert.match(agave, /content: \[/);
-  assert.match(agave, /src: "https:\/\/app.paper.design\/file\/01KYASAGY134T3WXWFBZRYXGEM\/2-0"/);
-  assert.match(agave, /title: "Process breakdown"/);
-  assert.match(agave, /body: "As part of my prompt-driven workflow to generate multiple iterations, I used a mix of Paper and Claude/);
-  assert.match(modal, /block.id === "paper-board" \? "sysOverlaySectionLabel"/);
-  assert.match(modal, /className="sysOverlaySectionBody">\{block.body\}/);
-  assert.match(styles, /\.engModalProcessSection\s*\{\s*gap: 8px/);
-  assert.match(styles, /\.engModalProcessSection \.engModalContentFrame\s*\{\s*margin-top: 16px/);
-  const board = agave.slice(agave.indexOf('id: "paper-board"'));
-  assert.doesNotMatch(board, /href:|linkLabel:/);
+test("Club NYC keeps its five tools and drops Cursor only from its own list", () => {
+  const club = ENG_COMPONENTS.find((item) => item.id === "club-nyc");
+  assert.deepEqual(club.tools.map((tool) => tool.name), [
+    "Claude Code", "Codex", "Higgsfield", "Railway", "Resend API",
+  ]);
+  const shift = ENG_COMPONENTS.find((item) => item.id === "ds");
+  assert.ok(shift.tools.some((tool) => tool.name === "Cursor"));
 });
 
 test("engineering stack chips sit below the title, outside the preview", () => {
@@ -85,9 +106,9 @@ test("engineering stack chips sit below the title, outside the preview", () => {
   assert.match(modal, /viewBox="0 0 12 12"[\s\S]*?M1\.5 1\.5l9 9M10\.5 1\.5l-9 9/);
 });
 
-test("all descriptions are uncapped and content embeds share preview radius", () => {
+test("descriptions are uncapped and recordings share the preview radius", () => {
   assert.match(styles, /\.engModalLead\s*\{[^}]*max-width: none/);
-  assert.match(styles, /\.engModalContentFrame\s*\{[^}]*height: 600px;[^}]*border-radius: var\(--radius-md\)/);
+  assert.match(styles, /\.engModalContentFigure\s*\{[^}]*border-radius: var\(--radius-md\)/);
   assert.match(styles, /\.engModalStage\s*\{[^}]*border-radius: var\(--radius-md\)/);
 });
 
