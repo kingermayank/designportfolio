@@ -12,10 +12,10 @@ import {
 import { createPortal } from "react-dom";
 import DeferredVideo from "@/components/DeferredVideo";
 import type { EngComponent } from "@/lib/workLenses";
-import { videoAssetUrl } from "@/lib/videoAssetUrl";
 
 type Props = {
   item: EngComponent;
+  isNarrow: boolean;
   onClose: () => void;
 };
 
@@ -38,33 +38,14 @@ function MediaCaption({ text }: { text: string }) {
 }
 
 function StageMedia({ item }: { item: EngComponent }) {
-  const [live, setLive] = useState(false);
-  const [failed, setFailed] = useState(false);
-
   if (item.video && item.src) {
-    const showStill = Boolean(item.thumb) && (!live || failed);
     return (
-      <>
-        <video
-          className="engModalMedia"
-          src={videoAssetUrl(item.src)}
-          poster={item.thumb}
-          muted
-          loop
-          playsInline
-          autoPlay
-          preload="metadata"
-          onPlay={() => {
-            setLive(true);
-            setFailed(false);
-          }}
-          onError={() => setFailed(true)}
-        />
-        {showStill ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="engModalMedia engModalPoster" src={item.thumb} alt="" />
-        ) : null}
-      </>
+      <DeferredVideo
+        className="engModalMedia"
+        src={item.src}
+        poster={item.thumb}
+        activation="eager"
+      />
     );
   }
   if (item.thumb || item.src) {
@@ -80,7 +61,7 @@ const FRAME_H = 1440;
 const OPEN_MS = 500;
 const CLOSE_MS = 500;
 
-export default function EngDetailModal({ item, onClose }: Props) {
+export default function EngDetailModal({ item, isNarrow, onClose }: Props) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -95,7 +76,7 @@ export default function EngDetailModal({ item, onClose }: Props) {
   const [closing, setClosing] = useState(false);
   const [open, setOpen] = useState(false);
   const isWebsite = Boolean(item.href);
-  const hasEmbed = Boolean(item.embedUrl);
+  const hasEmbed = Boolean(item.embedUrl) && !(isNarrow && item.desktopEmbedOnly);
   const embedIsExternal = Boolean(item.embedUrl?.startsWith("http"));
   const visitHref = item.href;
   const visitLabel = item.title.replace(/\.com$/i, "");
@@ -340,9 +321,10 @@ export default function EngDetailModal({ item, onClose }: Props) {
                   href={visitHref}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label={`${visitActionLabel}: ${visitLabel} (opens in a new tab)`}
                 >
                   <StageMedia item={item} />
-                  <span className="engModalSiteCue">Open site ↗</span>
+                  <span className="engModalSiteCue">{visitActionLabel} ↗</span>
                 </a>
               ) : (
                 <StageMedia item={item} />

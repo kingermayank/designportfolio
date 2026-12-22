@@ -132,6 +132,9 @@ export type EngKind =
   | "3D Model"
   | "Prototyping Sandbox"
   | "Side Project"
+  | "Multiplayer Game"
+  | "Gifting App"
+  | "3D Web App"
   | "3D Racing Game"
   | "3D Character Studio"
   | "macOS App"
@@ -154,6 +157,7 @@ export type EngComponent = {
   src?: string;
   video?: boolean;
   thumb?: string;
+  cardVideo?: string;
   shade: string;
   /** Live site — websites use this as the primary outbound action. */
   href?: string;
@@ -164,6 +168,8 @@ export type EngComponent = {
   explorationsLabel?: string;
   /** Same-origin (or absolute) URL loaded in the modal iframe playground. */
   embedUrl?: string;
+  /** Show the linked recording when the live app needs a desktop viewport. */
+  desktopEmbedOnly?: boolean;
   /** Optional ordered text, video, and embed sections below the project summary. */
   content?: EngContentBlock[];
   /** Tech stack shown under the stage. */
@@ -189,6 +195,52 @@ export type EngComponent = {
 
 /** Design Engineering — component / surface / site cards. Click opens a detail modal. */
 export const ENG_COMPONENTS: EngComponent[] = [
+  {
+    id: "club-nyc",
+    title: "Club NYC",
+    kind: "Multiplayer Game",
+    body: "A multiplayer browser game set in Manhattan. Meet friends in Times Square, make pizzas at 99¢ Slice and earn coins to furnish your apartment.",
+    tools: [
+      { name: "Claude Code", logo: "/all-logos/claude.webp", href: "https://claude.com/product/claude-code" },
+      { name: "Codex", logo: "/all-logos/codex.png", href: "https://openai.com/codex/" },
+      { name: "Higgsfield", logo: "/all-logos/higgsfield.png", href: "https://higgsfield.ai/" },
+      { name: "Cursor", logo: "/all-logos/cursor-2.png", href: "https://cursor.com/" },
+      { name: "Railway", logo: "/all-logos/railway.png", href: "https://railway.com/" },
+      { name: "Resend API", logo: "/all-logos/resend.png", href: "https://resend.com/docs/api-reference/introduction" },
+    ],
+    shade: "#0b1835",
+    thumb: "/club-nyc/thumbs/preview.jpg",
+    cardVideo: "/club-nyc/thumbs/preview.mp4",
+    src: "/club-nyc/walkthrough.mp4",
+    video: true,
+    frame: "cover",
+    href: "https://playclubnyc.com/play",
+    hrefLabel: "Play Game",
+    stack: ["TypeScript", "Vite", "WebSockets", "SQLite"],
+    content: [
+      {
+        id: "club-nyc-overview",
+        type: "text",
+        monoTitle: true,
+        title: "Overview",
+        body: "I built Club NYC around the chance encounters that make New York feel small. Start dancing in Times Square and other players can join in. Get a big enough crowd and the billboards dance along.",
+      },
+      {
+        id: "club-nyc-impact",
+        type: "text",
+        monoTitle: true,
+        title: "Impact",
+        body: "Players can explore the city solo before signing up. Saving a character gives them a place to come back to, with a wardrobe, an apartment to decorate and a guestbook friends can sign.",
+      },
+      {
+        id: "club-nyc-process",
+        type: "text",
+        monoTitle: true,
+        title: "Process breakdown",
+        body: "I traced objects in each illustration with SAM 2 so a hot dog cart can glow under the cursor and characters can walk around it. A Node.js server on Railway keeps players in sync over WebSockets. I used the Resend API for sign-in codes and launch emails.",
+      },
+    ],
+  },
   {
     id: "ds",
     tools: [
@@ -241,6 +293,91 @@ export const ENG_COMPONENTS: EngComponent[] = [
     frame: "cover",
     stack: ["React", "Design tokens", "Component lab"],
     note: "Interactive playground for the Shift Design System: pick a component, tweak its props, and preview in real time.",
+  },
+  {
+    id: "buckme",
+    title: "BuckMe",
+    kind: "Gifting App",
+    body: "Turn a gift idea and a budget into a card for the group chat. Friends can promise to chip in or send a note you unwrap.",
+    tools: [
+      { name: "Playwright", logo: "/all-logos/playwright.svg", href: "https://playwright.dev/" },
+      { name: "Vercel", logo: "/all-logos/vercel.png", href: "https://vercel.com/" },
+    ],
+    shade: "#2f2431",
+    thumb: "/buckme/thumbs/preview.jpg",
+    src: "/buckme/thumbs/preview.mp4",
+    video: true,
+    frame: "cover",
+    href: "https://buckme.gift/",
+    hrefLabel: "Open App",
+    stack: ["JavaScript", "Canvas 2D", "Web Share API"],
+    content: [
+      {
+        id: "buckme-overview",
+        type: "text",
+        monoTitle: true,
+        title: "Overview",
+        body: "I built BuckMe for the moment someone asks, “What do you want for your birthday?” Pick a gift, add a shopping link or ask for a contribution. For Secret Santa, the group can pass one phone around to draw names.",
+      },
+      {
+        id: "buckme-impact",
+        type: "text",
+        monoTitle: true,
+        title: "Impact",
+        body: "One link lets both people take part without installing an app or creating an account. Friends arrange the gift or payment themselves, and a wrapped reply keeps the surprise intact until it’s opened.",
+      },
+      {
+        id: "buckme-process",
+        type: "text",
+        monoTitle: true,
+        title: "Process breakdown",
+        body: "I put the occasion in the link path and the personal details in the URL fragment. That lets a chat app show the right preview while the browser builds the full card. I used Canvas to export a PNG and Playwright to test the exchange in Chrome and WebKit.",
+      },
+    ],
+  },
+  {
+    id: "gta6-map",
+    title: "GTA 6 Interactive Map",
+    kind: "3D Web App",
+    body: "An unofficial map inspired by GTA 6. Explore real U.S. cities in 3D and compare Vice City landmarks with their counterparts in Miami.",
+    tools: [
+      { name: "Claude Code", logo: "/all-logos/claude.webp", href: "https://claude.com/product/claude-code" },
+      { name: "Mapbox", logo: "/all-logos/mapbox.png", href: "https://www.mapbox.com/" },
+      { name: "Vercel", logo: "/all-logos/vercel.png", href: "https://vercel.com/" },
+    ],
+    shade: "#141b33",
+    thumb: "/gta6-map/thumbs/preview.jpg",
+    src: "/gta6-map/thumbs/preview.mp4",
+    video: true,
+    frame: "cover",
+    href: "https://www.gta6map.tech/map#12.6/25.7750/-80.1900/-24/42",
+    hrefLabel: "Open Map",
+    embedUrl: "https://www.gta6map.tech/map#12.6/25.7750/-80.1900/-24/42",
+    desktopEmbedOnly: true,
+    stack: ["React", "TypeScript", "Mapbox GL JS", "OpenStreetMap"],
+    content: [
+      {
+        id: "gta6-map-overview",
+        type: "text",
+        monoTitle: true,
+        title: "Overview",
+        body: "I wanted to explore my own city through the pause menu of an open-world game. As you zoom in, the camera tilts toward the streets and the cursor snaps to nearby places. A small, north-facing map keeps you oriented as you rotate the view.",
+      },
+      {
+        id: "gta6-map-impact",
+        type: "text",
+        monoTitle: true,
+        title: "Impact",
+        body: "Search for Sahara Arena or Kaseya Center and you’ll land on the same spot. Switch between the game and a photo of the real arena, then open the address in Google Maps for directions.",
+      },
+      {
+        id: "gta6-map-process",
+        type: "text",
+        monoTitle: true,
+        title: "Process breakdown",
+        body: "I built the map in React and Mapbox GL JS with places and building outlines from OpenStreetMap. I matched GTADB’s GTA VI landmarks to existing pins so each location could show both names and both views without crowding the map.",
+      },
+    ],
   },
   {
     id: "walkity-site",

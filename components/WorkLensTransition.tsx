@@ -12,7 +12,7 @@ const depth: Variants = {
 };
 const reduced: Variants = {
   enter: { opacity: 0 },
-  center: { opacity: 1, transition: { duration: 0.1 } },
+  center: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.1 } },
   exit: { opacity: 0, transition: { duration: 0.1 } },
 };
 

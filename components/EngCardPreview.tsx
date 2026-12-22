@@ -6,6 +6,7 @@ import DeferredVideo from "@/components/DeferredVideo";
 
 /** Card covers for Design Engineering entries — static capture or looping video. */
 export default function EngCardPreview({ item }: { item: EngComponent }) {
+  const video = item.cardVideo ?? item.src;
   const hasMedia = Boolean(item.video ? item.src : item.thumb || item.src);
   const frame = item.frame ?? "cover";
   const mediaClass =
@@ -23,10 +24,10 @@ export default function EngCardPreview({ item }: { item: EngComponent }) {
         background: item.matte ?? item.shade,
       }}
     >
-      {item.video && item.src ? (
+      {item.video && video ? (
         <span className="engCardClip">
           <DeferredVideo
-            src={item.src}
+            src={video}
             poster={item.thumb || item.src}
             activation="visible"
             onPlaybackStart={() => {

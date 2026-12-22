@@ -26,6 +26,10 @@ type SeoOptions = {
   type?: "website" | "article";
 };
 
+export function pageTitle(title?: string): string {
+  return title ? `${title} — Mayank Kinger Portfolio` : DEFAULT_TITLE;
+}
+
 export function createMetadata({
   title,
   description = DEFAULT_DESCRIPTION,
@@ -33,9 +37,7 @@ export function createMetadata({
   image,
   type = "website",
 }: SeoOptions = {}): Metadata {
-  const resolvedTitle = title
-    ? `${title} — Mayank Kinger Portfolio`
-    : DEFAULT_TITLE;
+  const resolvedTitle = pageTitle(title);
   const socialImage = image ?? SOCIAL_IMAGE;
 
   return {

@@ -38,6 +38,7 @@ import {
   type WorkListItem,
 } from "@/lib/workLenses";
 import { toSite } from "@/lib/sitePath";
+import { pageTitle } from "@/lib/seo";
 import { useSiteHref } from "@/lib/useSitePath";
 
 // Same fade choreography as the case-study list description (koto timings).
@@ -521,6 +522,13 @@ export default function Work({
       : null,
   );
   const pushedOverlayUrl = useRef(false);
+
+  // Lens and dialog changes use the History API without loading a new page.
+  useEffect(() => {
+    const section = lens === "visual" ? undefined : WORK_LENSES.find((l) => l.id === lens)?.label;
+    document.title = pageTitle(engActive?.title ?? systemsActive?.title ?? section);
+  }, [lens, engActive, systemsActive]);
+
   const rootRef = useRef<HTMLDivElement | null>(null);
   const lensNavRef = useRef<HTMLElement | null>(null);
   const lensDotRef = useRef<HTMLSpanElement | null>(null);
@@ -905,7 +913,7 @@ export default function Work({
 
 
       {engActive ? (
-        <EngDetailModal item={engActive} onClose={() => {
+        <EngDetailModal item={engActive} isNarrow={isNarrow} onClose={() => {
           setEngActive(null);
           if (pushedOverlayUrl.current) {
             pushedOverlayUrl.current = false;

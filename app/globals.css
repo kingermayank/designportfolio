@@ -5299,6 +5299,7 @@ body:has(.sysOverlay.is-open, .resumeDialog[open][data-visible="true"]) #main {
 }
 
 .engCard {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -5470,8 +5471,19 @@ body:has(.sysOverlay.is-open, .resumeDialog[open][data-visible="true"]) #main {
   line-height: 1.3;
 }
 
-.engCardBar:has(.engCardTools) {
-  flex-wrap: wrap;
+/* Give the project type its own line before tool icons crowd the title. */
+@container (width < 328px) {
+  .engCardBar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 12px 0;
+  }
+
+  .engCardTitleRow {
+    flex: none;
+    width: 100%;
+  }
 }
 
 .engCardTools {
@@ -5508,9 +5520,11 @@ body:has(.sysOverlay.is-open, .resumeDialog[open][data-visible="true"]) #main {
 }
 
 .engCardTool img[src$="rive.png"],
+.engCardTool img[src$="playwright.svg"],
 .engCardTool img[src$="threejs.webp"],
 .engCardTool img[src$="storybook.png"],
 .engModalToolIcon[src$="rive.png"],
+.engModalToolIcon[src$="playwright.svg"],
 .engModalToolIcon[src$="threejs.webp"],
 .engModalToolIcon[src$="storybook.png"] {
   box-sizing: border-box;
@@ -5561,7 +5575,8 @@ body:has(.sysOverlay.is-open, .resumeDialog[open][data-visible="true"]) #main {
   content: none;
 }
 
-.engCardTool img[src$="vercel.png"] {
+.engCardTool img[src$="vercel.png"],
+.engModalToolIcon[src$="vercel.png"] {
   filter: invert(1) drop-shadow(0 2px 2px rgb(0 0 0 / 28%));
 }
 
@@ -5715,6 +5730,11 @@ body:has(.sysOverlay.is-open, .resumeDialog[open][data-visible="true"]) #main {
   text-decoration: none;
 }
 
+.engModalStack:has(li:nth-child(3)) a {
+  gap: 6px;
+  padding-inline: 8px;
+}
+
 .engModalStack a:hover {
   background: #3b3b3b;
 }
@@ -5812,6 +5832,7 @@ body:has(.sysOverlay.is-open, .resumeDialog[open][data-visible="true"]) #main {
   font-weight: 400;
   line-height: 36px;
   letter-spacing: -0.02em;
+  text-wrap: balance;
   color: var(--color-text);
 }
 
@@ -5913,22 +5934,19 @@ body:has(.sysOverlay.is-open, .resumeDialog[open][data-visible="true"]) #main {
   color: var(--color-faint);
 }
 
-.engModalStageLink {
+/* Linked recordings keep their original framing, including on phones. */
+.engModalStage.engModalStageLink {
+  aspect-ratio: auto;
   cursor: pointer;
 }
 
-.engModalMedia,
-.engModalSiteHit {
+.engModalMedia {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   border: 0;
   object-fit: cover;
-}
-
-.engModalPoster {
-  z-index: 1;
 }
 
 /* Every embed scales from the stage width. Its logical height mirrors the
@@ -5989,13 +6007,22 @@ body:has(.sysOverlay.is-open, .resumeDialog[open][data-visible="true"]) #main {
   inset: 0;
 }
 
-.engModalSiteHit {
+.engModalSiteHit,
+.engModalSiteHit .engModalMedia {
+  position: relative;
   display: block;
+  height: auto;
+  max-height: inherit;
+  object-fit: contain;
+}
+
+.engModalSiteHit {
   color: inherit;
   text-decoration: none;
 }
 
 .engModalSiteCue {
+  visibility: hidden;
   position: absolute;
   right: var(--space-3);
   bottom: var(--space-3);
@@ -6006,6 +6033,10 @@ body:has(.sysOverlay.is-open, .resumeDialog[open][data-visible="true"]) #main {
   font-family: var(--font-body);
   font-size: var(--text-ui);
   color: var(--color-text);
+}
+
+.engModalSiteHit:is(:hover, :focus-visible) .engModalSiteCue {
+  visibility: visible;
 }
 
 .engModalMeta {
