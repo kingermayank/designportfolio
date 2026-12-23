@@ -1,0 +1,124 @@
+.lights {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 120px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.strand,
+.control svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Two strokes share the same centerline, including on the flexible lead. */
+.cable,
+.braid {
+  stroke: #303033;
+  stroke-width: 2.8px;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.braid {
+  stroke: #717174;
+  stroke-width: .6px;
+  stroke-dasharray: 2.4 1.7;
+  transform: translateY(-.5px);
+}
+
+.light {
+  opacity: 0;
+  transition: opacity 110ms ease-out;
+}
+
+.lights[data-lit="true"] .light {
+  opacity: 1;
+  transition: opacity 125ms ease-out var(--delay), filter 420ms ease-out;
+}
+
+.glint {
+  opacity: 0;
+  transform-origin: 0 8px;
+}
+
+.lights[data-lit="true"] .glint {
+  animation: shimmer 4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%, 42%, 100% { opacity: 0; transform: scale(.4); }
+  18% { opacity: .97; transform: scale(1); }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .lights[data-lit="true"] .glass {
+    pointer-events: all;
+  }
+
+  .lights[data-lit="true"] .bulb:hover .light {
+    filter: brightness(1.9);
+    transition-duration: 125ms, 60ms;
+  }
+}
+
+.control {
+  position: absolute;
+  right: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.control:active {
+  cursor: grabbing;
+}
+
+.control:focus-visible {
+  outline: 1px solid var(--color-accent-orange);
+  outline-offset: -1px;
+}
+
+.arrow {
+  stroke: #e3e0d5;
+}
+
+.control:is(:hover, :focus-visible) .arrow {
+  stroke: #fffbe9;
+  filter: drop-shadow(0 0 3px #ffad54);
+}
+
+.pilot {
+  fill: var(--color-accent-orange);
+  filter: drop-shadow(0 0 3px #ff701d);
+  transition: fill 120ms, filter 120ms;
+}
+
+.control[aria-checked="true"] .pilot,
+.control:is(:hover, :focus-visible) .pilot {
+  fill: #fff5dc;
+  filter: drop-shadow(0 0 4px #ffae46) drop-shadow(0 0 8px #ffb452);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lights[data-lit="true"] .glint {
+    animation: none;
+    opacity: .5;
+  }
+
+  .lights[data-lit] .light,
+  .pilot {
+    transition: none;
+  }
+}

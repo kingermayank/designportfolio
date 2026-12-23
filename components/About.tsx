@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AboutContent from "@/components/AboutContent";
 import AboutPhilosophy from "@/components/AboutPhilosophy";
 import { AboutCareerCard, AboutLetter } from "@/components/AboutSections";
 import CaseBack from "@/components/case-hero/CaseBack";
+import ChristmasLights from "@/components/ChristmasLights";
 import Rise from "@/components/Rise";
 import { ABOUT_INTRO } from "@/lib/about";
 
@@ -18,6 +19,7 @@ type AboutProps = {
  */
 export default function About({ onClose }: AboutProps) {
   const [contentIn, setContentIn] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setContentIn(true));
@@ -29,7 +31,8 @@ export default function About({ onClose }: AboutProps) {
       {onClose ? (
         <CaseBack label="Back" onClick={onClose} />
       ) : null}
-      <div className="aboutPageScroll">
+      <ChristmasLights scrollRef={scrollRef} />
+      <div className="aboutPageScroll" ref={scrollRef}>
         <div className="aboutPageContent">
           <div className="aboutPageIntro">
             <figure className={"aboutLedePortrait csFade" + (contentIn ? " in" : "")}>
