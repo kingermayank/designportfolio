@@ -198,6 +198,8 @@ export const ENG_COMPONENTS: EngComponent[] = [
     src: "/club-nyc/walkthrough.mp4",
     href: "https://playclubnyc.com/play",
     hrefLabel: "Play Game",
+    explorationsHref: "https://gpt-6-3-astra-worlds.openai.chatgpt.site/projects/world-c212b3be470384ffabcbefdbb564be49eada6d35",
+    explorationsLabel: "GPT-6.3 Astra Worlds",
     stack: ["TypeScript", "Vite", "WebSockets", "SQLite"],
     content: [
       {

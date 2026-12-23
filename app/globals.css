@@ -6258,6 +6258,29 @@ body:has(.sysOverlay.is-open, .resumeDialog[open][data-visible="true"]) #main {
   color: #fafafa;
 }
 
+/* Keep paired actions together, wrapping the secondary label when needed. */
+@media (max-width: 1240px) {
+  .engModalTitleRow:has(.engModalCtaSecondary) .engModalTitle {
+    white-space: nowrap;
+  }
+
+  .engDetailOverlay .engModalActions:has(.engModalCtaSecondary) {
+    flex-wrap: nowrap;
+  }
+
+  .engModalActions:has(.engModalCtaSecondary) .engModalCta {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+
+  .engModalCtaSecondary {
+    flex-shrink: 1;
+    text-align: center;
+    text-wrap: balance;
+    line-height: 1.1;
+  }
+}
+
 .engModalCtaSecondary:hover {
   background: #4a4a4a;
   opacity: 1;
